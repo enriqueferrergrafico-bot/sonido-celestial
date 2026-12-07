@@ -1,10 +1,10 @@
 {
   "name": "Sonido Celestial",
   "short_name": "Sonido Celestial",
-  "description": "Emisoras cristianas en vivo, ordenadas de la A a la Z.",
+  "description": "Escucha en vivo emisoras de radio cristianas de todo el mundo, ordenadas de la A a la Z. Busca por nombre o país, guarda tus favoritas y escucha alabanza, predicaciones y música cristiana.",
   "lang": "es",
-  "start_url": "./",
-  "scope": "./",
+  "start_url": "/sonido-celestial/",
+  "scope": "/sonido-celestial/",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#0B1740",
@@ -25,6 +25,34 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
+    }
+  ],
+  "id": "/sonido-celestial/",
+  "dir": "ltr",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "categories": [
+    "music",
+    "entertainment",
+    "lifestyle"
+  ],
+  "prefer_related_applications": false,
+  "launch_handler": {
+    "client_mode": "focus-existing"
+  },
+  "shortcuts": [
+    {
+      "name": "Mis favoritas",
+      "short_name": "Favoritas",
+      "url": "/sonido-celestial/#favoritas",
+      "icons": [
+        {
+          "src": "icono-192.png",
+          "sizes": "192x192"
+        }
+      ]
     }
   ]
 }

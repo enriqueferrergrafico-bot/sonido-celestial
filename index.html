@@ -414,6 +414,7 @@ html{scroll-behavior:smooth}
   }
   if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {});
 
+  if (location.hash === "#favoritas") { soloFav = true; $("f-fav").setAttribute("aria-pressed", true); }
   cargar();
 })();
 </script>
