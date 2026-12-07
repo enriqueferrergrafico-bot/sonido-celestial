@@ -1,0 +1,40 @@
+name: Compilar app Android
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['android/**', '.github/workflows/android.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - name: Generar proyecto
+        run: |
+          npm i --no-save @bubblewrap/core@1.28.1
+          VERSION_CODE=${{ github.run_number }} node android/generar.js
+      - name: Compilar paquete sin firmar
+        working-directory: twa
+        run: |
+          chmod +x gradlew
+          ./gradlew bundleRelease --no-daemon --stacktrace
+      - name: Guardar resultado en la rama android-build
+        run: |
+          mkdir -p /tmp/out
+          cp twa/app/build/outputs/bundle/release/*.aab /tmp/out/sonido-celestial-sin-firmar.aab
+          cp twa/twa-manifest.json /tmp/out/
+          echo "run ${{ github.run_number }} $(date -u)" > /tmp/out/build.txt
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git checkout --orphan android-build
+          git rm -rfq .
+          cp /tmp/out/* .
+          git add -A
+          git commit -qm "Paquete Android ${{ github.run_number }}"
+          git push -f origin android-build
