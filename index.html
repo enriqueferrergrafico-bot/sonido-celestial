@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sonido Celestial</title>
+<meta name="description" content="Emisoras cristianas en vivo, ordenadas de la A a la Z.">
+<meta name="theme-color" content="#0B1740">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icono.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icono-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Sonido Celestial">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cardo:wght@400;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap">
+<style>
+/* Diseño: cielo nocturno con oro litúrgico. Cabecera con el logo, buscador,
+   índice A–Z fijo a la derecha, lista agrupada por letra y reproductor abajo. */
+:root{
+  --cielo:#0B1740;        /* fondo */
+  --cielo-2:#13235B;      /* superficies */
+  --cielo-3:#1C3175;      /* hover / bordes */
+  --oro:#F2C14E;          /* acento */
+  --oro-suave:#FFE7A3;
+  --nube:#E9EEFF;         /* texto */
+  --niebla:#9AA8D6;       /* texto secundario */
+  --alerta:#FF8A7A;
+  --f-titulo:"Cardo", "Lora", Georgia, serif;
+  --f-texto:"DM Sans", "Inter", system-ui, sans-serif;
+  --radio:14px;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  background:var(--cielo);
+  background-image:
+    radial-gradient(1200px 600px at 50% -200px, #2E4FA8 0%, transparent 60%),
+    radial-gradient(1px 1px at 20% 30%, #fff8 50%, transparent 51%),
+    radial-gradient(1px 1px at 70% 12%, #fff6 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 85% 40%, #fff5 50%, transparent 51%);
+  background-attachment:fixed;
+  color:var(--nube);
+  font:16px/1.45 var(--f-texto);
+  min-height:100vh;
+  padding-top:env(safe-area-inset-top,0px);
+}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--oro);outline-offset:2px;border-radius:8px}
+
+.envoltura{
+  max-width:880px;margin:0 auto;
+  padding-left:max(16px, env(safe-area-inset-left,0px));
+  padding-right:max(44px, calc(env(safe-area-inset-right,0px) + 36px));
+  padding-bottom:140px;
+}
+
+/* Cabecera */
+.cabecera{display:flex;align-items:center;gap:16px;padding-block:28px 8px}
+.cabecera img{width:72px;height:72px;flex:none;filter:drop-shadow(0 8px 24px #0008)}
+.marca h1{
+  font-family:var(--f-titulo);font-weight:700;font-size:clamp(30px,6vw,44px);
+  line-height:1;margin:0;letter-spacing:.01em;
+  background:linear-gradient(180deg,#fff 30%, var(--oro-suave));
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.marca p{margin:6px 0 0;color:var(--niebla);font-size:13px;letter-spacing:.06em;text-transform:uppercase}
+
+/* Controles */
+.controles{position:sticky;top:0;z-index:5;padding-block:14px 10px;
+  background:linear-gradient(var(--cielo) 80%, transparent);display:flex;flex-direction:column;gap:10px}
+.buscar{position:relative}
+.buscar input{
+  width:100%;padding:13px 16px 13px 44px;border-radius:999px;border:1px solid var(--cielo-3);
+  background:var(--cielo-2);color:var(--nube);font:inherit;font-size:16px;
+}
+.buscar input::placeholder{color:var(--niebla)}
+.buscar svg{position:absolute;left:16px;top:50%;transform:translateY(-50%);width:18px;height:18px;stroke:var(--niebla)}
+.filtros{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chip{
+  border:1px solid var(--cielo-3);background:transparent;border-radius:999px;padding:6px 14px;font-size:14px;color:var(--niebla)
+}
+.chip[aria-pressed="true"]{background:var(--oro);border-color:var(--oro);color:#1a1405;font-weight:700}
+.conteo{margin-left:auto;color:var(--niebla);font-size:13px;font-variant-numeric:tabular-nums}
+
+/* Índice A–Z */
+.indice{
+  position:fixed;right:max(4px, env(safe-area-inset-right,0px));top:50%;transform:translateY(-50%);z-index:6;
+  display:flex;flex-direction:column;align-items:center;gap:0;
+  padding:6px 2px;border-radius:999px;background:#0B174099;backdrop-filter:blur(6px);
+}
+.indice button{
+  border:0;background:none;width:30px;height:clamp(14px,2.6vh,22px);font-size:clamp(10px,1.6vh,13px);
+  font-weight:700;color:var(--oro);line-height:1;padding:0
+}
+.indice button:disabled{color:#9AA8D644;cursor:default}
+
+/* Lista */
+.grupo{scroll-margin-top:130px}
+.letra{
+  font-family:var(--f-titulo);font-size:28px;font-weight:700;color:var(--oro);
+  margin:22px 0 6px;padding-bottom:4px;border-bottom:1px solid var(--cielo-3);
+  display:flex;align-items:baseline;gap:10px
+}
+.letra small{font-family:var(--f-texto);font-size:12px;color:var(--niebla);font-weight:500}
+.renglones{list-style:none;margin:0;padding:0}
+.renglon{
+  display:grid;grid-template-columns:44px minmax(0,1fr) auto auto;align-items:center;gap:12px;
+  padding:10px 8px;border-radius:12px;
+}
+.renglon:hover{background:#ffffff08}
+.renglon.activa{background:linear-gradient(90deg,#F2C14E22,transparent)}
+.renglon.falla .nombre{color:var(--niebla);text-decoration:line-through}
+.avatar{
+  width:44px;height:44px;border-radius:10px;background:var(--cielo-3);display:grid;place-items:center;
+  font-family:var(--f-titulo);font-weight:700;color:var(--oro-suave);overflow:hidden;font-size:20px
+}
+.avatar img{width:100%;height:100%;object-fit:cover;background:#fff}
+.info{min-width:0}
+.nombre{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.detalle{font-size:13px;color:var(--niebla);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btn-icono{
+  border:0;background:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center
+}
+.btn-icono svg{width:20px;height:20px}
+.fav svg{fill:none;stroke:var(--niebla);stroke-width:2}
+.fav[aria-pressed="true"] svg{fill:var(--oro);stroke:var(--oro)}
+.tocar{background:var(--cielo-3)}
+.tocar svg{fill:var(--nube)}
+.renglon.activa .tocar{background:var(--oro)}
+.renglon.activa .tocar svg{fill:#1a1405}
+
+.estado{padding:40px 8px;text-align:center;color:var(--niebla)}
+.estado strong{display:block;color:var(--nube);font-size:18px;margin-bottom:6px}
+.cargando{display:inline-block;width:28px;height:28px;border-radius:50%;border:3px solid var(--cielo-3);border-top-color:var(--oro);animation:gira 1s linear infinite;margin-bottom:12px}
+@keyframes gira{to{transform:rotate(360deg)}}
+
+/* Reproductor */
+.reproductor{
+  position:fixed;left:0;right:0;bottom:0;z-index:10;
+  padding:12px max(16px, env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(16px, env(safe-area-inset-left,0px));
+  background:#0E1C4Ef2;backdrop-filter:blur(12px);border-top:1px solid var(--cielo-3);
+}
+.reproductor .dentro{max-width:880px;margin:0 auto;display:flex;align-items:center;gap:14px}
+.reproductor .avatar{width:52px;height:52px;flex:none}
+.reproductor .info{flex:1}
+.reproductor .nombre{font-size:16px}
+.vivo{display:inline-flex;align-items:center;gap:6px}
+.ecualizador{display:inline-flex;gap:2px;align-items:flex-end;height:12px}
+.ecualizador i{width:3px;background:var(--oro);height:4px;border-radius:2px}
+.sonando .ecualizador i{animation:eq .9s ease-in-out infinite}
+.sonando .ecualizador i:nth-child(2){animation-delay:-.3s}
+.sonando .ecualizador i:nth-child(3){animation-delay:-.6s}
+@keyframes eq{0%,100%{height:3px}50%{height:12px}}
+.principal{width:56px;height:56px;border-radius:50%;border:0;background:var(--oro);display:grid;place-items:center;flex:none;box-shadow:0 6px 20px #F2C14E44}
+.principal svg{width:24px;height:24px;fill:#1a1405}
+.principal:disabled{background:var(--cielo-3);box-shadow:none}
+.principal:disabled svg{fill:var(--niebla)}
+.volumen{width:110px;accent-color:var(--oro)}
+@media (max-width:560px){.volumen{display:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
+html{scroll-behavior:smooth}
+.pie{margin-top:40px;font-size:12px;color:var(--niebla);text-align:center}
+.pie a{color:var(--oro-suave)}
+</style>
+</head>
+<body>
+<div class="envoltura">
+  <header class="cabecera">
+    <img src="icono.svg" alt="Logo de Sonido Celestial: paloma entre ondas de radio">
+    <div class="marca">
+      <h1>Sonido Celestial</h1>
+      <p>Emisoras cristianas de la A a la Z</p>
+    </div>
+  </header>
+
+  <div class="controles">
+    <label class="buscar">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+      <input id="buscar" type="search" placeholder="Buscar emisora, país o ciudad" autocomplete="off" aria-label="Buscar emisora">
+    </label>
+    <div class="filtros" role="group" aria-label="Filtros">
+      <button class="chip" id="f-es" aria-pressed="true">En español</button>
+      <button class="chip" id="f-todas" aria-pressed="false">Todos los idiomas</button>
+      <button class="chip" id="f-fav" aria-pressed="false">★ Favoritas</button>
+      <span class="conteo" id="conteo"></span>
+    </div>
+  </div>
+
+  <main id="lista" aria-live="polite">
+    <div class="estado"><span class="cargando"></span><strong>Buscando emisoras…</strong>Reuniendo radios cristianas de todo el mundo.</div>
+  </main>
+
+  <p class="pie">Directorio de emisoras: <a href="https://www.radio-browser.info" target="_blank" rel="noopener">radio-browser.info</a> (comunitario y abierto). Las señales pertenecen a cada emisora.</p>
+</div>
+
+<nav class="indice" id="indice" aria-label="Índice alfabético"></nav>
+
+<section class="reproductor" id="reproductor" aria-label="Reproductor">
+  <div class="dentro">
+    <div class="avatar" id="r-avatar"><img src="icono.svg" alt=""></div>
+    <div class="info">
+      <div class="nombre" id="r-nombre">Elige una emisora</div>
+      <div class="detalle" id="r-estado">Toca ▶ en cualquier renglón</div>
+    </div>
+    <input class="volumen" id="volumen" type="range" min="0" max="1" step="0.05" value="0.9" aria-label="Volumen">
+    <button class="principal" id="r-boton" aria-label="Reproducir" disabled>
+      <svg viewBox="0 0 24 24" id="r-icono"><path d="M8 5v14l11-7z"/></svg>
+    </button>
+  </div>
+</section>
+
+<audio id="audio" preload="none"></audio>
+
+<script>
+(() => {
+  "use strict";
+  const SERVIDORES = ["https://de1.api.radio-browser.info","https://fi1.api.radio-browser.info","https://nl1.api.radio-browser.info","https://at1.api.radio-browser.info","https://de2.api.radio-browser.info"];
+  const ETIQUETAS = ["cristiana","cristiano","cristianas","musica cristiana","radio cristiana","evangelica","evangélica","catolica","católica","alabanza","adoracion","adoración","christian","christian music","gospel","worship","praise","catholic","religious"];
+  const HISPANOS = new Set("DO MX CO VE AR CL PE EC BO PY UY GT HN SV NI CR PA CU PR ES GQ US".split(" "));
+  const CLAVE_CACHE = "sc-emisoras-v1", CLAVE_FAV = "sc-favoritas", CLAVE_VOL = "sc-volumen";
+  const LETRAS = "ABCDEFGHIJKLMNÑOPQRSTUVWXYZ#".split("");
+  const PLAY = '<path d="M8 5v14l11-7z"/>', PAUSA = '<path d="M6 5h4v14H6zM14 5h4v14h-4z"/>';
+
+  const $ = id => document.getElementById(id);
+  const lista = $("lista"), indice = $("indice"), audio = $("audio");
+  const leer = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } };
+  const guardar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+
+  let emisoras = [], favoritas = new Set(leer(CLAVE_FAV, [])), filtro = "es", soloFav = false, texto = "";
+  let actual = null, hls = null, fallidas = new Set();
+
+  const sinAcentos = s => s.normalize("NFD").replace(/[̀-̂̄-ͯ]/g, "").normalize("NFC"); // conserva la ñ (tilde U+0303)
+  const limpiarNombre = n => { const t = n.replace(/\s+/g, " ").replace(/^[\s\-_.*"'|•~:]+/, "").trim(); return t.charAt(0).toUpperCase() + t.slice(1); };
+  const letraDe = n => { const c = sinAcentos(n.charAt(0).toUpperCase()); return /[A-ZÑ]/.test(c) ? c : "#"; };
+  const esc = s => s.replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const bandera = cc => cc && cc.length === 2 ? String.fromCodePoint(...[...cc.toUpperCase()].map(c => 127397 + c.charCodeAt(0))) : "";
+  const esEspanol = e => /span|españ|espan|castellano/i.test(e.idioma) || HISPANOS.has(e.cc) && !/english|portug/i.test(e.idioma);
+
+  async function pedir(ruta) {
+    let ultimoError;
+    for (const s of SERVIDORES.slice().sort(() => Math.random() - .5)) {
+      try {
+        const r = await fetch(s + ruta, { headers: { "Accept": "application/json" } });
+        if (r.ok) return { datos: await r.json(), servidor: s };
+      } catch (e) { ultimoError = e; }
+    }
+    throw ultimoError || new Error("sin servidor");
+  }
+
+  function normalizar(crudas) {
+    const https = location.protocol === "https:";
+    const vistas = new Map();
+    for (const r of crudas) {
+      const url = (r.url_resolved || r.url || "").trim();
+      if (!url || r.lastcheckok === 0) continue;
+      if (https && url.startsWith("http:")) continue; // el navegador bloquea audio inseguro en páginas seguras
+      const nombre = limpiarNombre(r.name || "");
+      if (nombre.length < 2) continue;
+      const clave = sinAcentos(nombre.toLowerCase()).replace(/[^a-z0-9ñ]/g, "");
+      const previa = vistas.get(clave);
+      if (previa && previa.votos >= (r.votes || 0)) continue;
+      vistas.set(clave, {
+        id: r.stationuuid, nombre, url, hls: !!r.hls || /\.m3u8/i.test(url),
+        logo: (r.favicon || "").startsWith("https:") ? r.favicon : "",
+        pais: r.country || "", cc: (r.countrycode || "").toUpperCase(), ciudad: r.state || "",
+        idioma: r.language || "", kbps: r.bitrate || 0, votos: r.votes || 0, web: r.homepage || ""
+      });
+    }
+    return [...vistas.values()].sort((a, b) => a.nombre.localeCompare(b.nombre, "es", { sensitivity: "base", numeric: true }));
+  }
+
+  async function cargar() {
+    const cache = leer(CLAVE_CACHE, null);
+    if (cache && cache.lista && cache.lista.length) { emisoras = cache.lista; pintar(); }
+    try {
+      const consultas = ETIQUETAS.map(t =>
+        pedir(`/json/stations/search?tag=${encodeURIComponent(t)}&tagExact=false&hidebroken=true&order=votes&reverse=true&limit=600`)
+          .then(r => r.datos).catch(() => []));
+      const resultados = (await Promise.all(consultas)).flat();
+      if (!resultados.length) throw new Error("vacío");
+      emisoras = normalizar(resultados);
+      guardar(CLAVE_CACHE, { fecha: Date.now(), lista: emisoras });
+      pintar();
+    } catch (e) {
+      if (!emisoras.length) lista.innerHTML = `<div class="estado"><strong>No pudimos cargar las emisoras</strong>Revisa tu conexión a internet y vuelve a intentarlo.<br><br><button class="chip" aria-pressed="true" onclick="location.reload()">Reintentar</button></div>`;
+    }
+  }
+
+  function visibles() {
+    const q = sinAcentos(texto.toLowerCase().trim());
+    return emisoras.filter(e =>
+      (!soloFav || favoritas.has(e.id)) &&
+      (filtro === "todas" || esEspanol(e)) &&
+      (!q || sinAcentos(`${e.nombre} ${e.pais} ${e.ciudad}`.toLowerCase()).includes(q)));
+  }
+
+  function pintar() {
+    const vis = visibles();
+    $("conteo").textContent = `${vis.length.toLocaleString("es")} emisoras`;
+    const grupos = new Map();
+    for (const e of vis) { const l = letraDe(e.nombre); (grupos.get(l) || grupos.set(l, []).get(l)).push(e); }
+    const orden = LETRAS.filter(l => grupos.has(l));
+
+    indice.innerHTML = LETRAS.map(l => `<button data-letra="${l}" ${grupos.has(l) ? "" : "disabled"} aria-label="Ir a la letra ${l}">${l}</button>`).join("");
+
+    if (!vis.length) {
+      lista.innerHTML = `<div class="estado"><strong>${soloFav ? "Aún no tienes favoritas" : "Sin resultados"}</strong>${soloFav ? "Toca la estrella ☆ de una emisora para guardarla aquí." : "Prueba con otro nombre o activa «Todos los idiomas»."}</div>`;
+      return;
+    }
+    lista.innerHTML = orden.map(l => `
+      <section class="grupo" id="letra-${l}">
+        <h2 class="letra">${l}<small>${grupos.get(l).length}</small></h2>
+        <ul class="renglones">${grupos.get(l).map(renglon).join("")}</ul>
+      </section>`).join("");
+  }
+
+  function renglon(e) {
+    const detalle = [bandera(e.cc) + " " + (e.pais || ""), e.ciudad, e.kbps ? e.kbps + " kbps" : ""].filter(x => x.trim()).join(" · ");
+    const act = actual && actual.id === e.id;
+    return `<li class="renglon${act ? " activa" : ""}${fallidas.has(e.id) ? " falla" : ""}" data-id="${e.id}">
+      <div class="avatar">${e.logo ? `<img src="${esc(e.logo)}" alt="" loading="lazy" onerror="this.replaceWith(document.createTextNode('${letraDe(e.nombre)}'))">` : letraDe(e.nombre)}</div>
+      <div class="info"><div class="nombre">${esc(e.nombre)}</div><div class="detalle">${esc(detalle)}</div></div>
+      <button class="btn-icono fav" data-accion="fav" aria-pressed="${favoritas.has(e.id)}" aria-label="Favorita"><svg viewBox="0 0 24 24"><path d="M12 3l2.8 5.8 6.2.9-4.5 4.4 1 6.2L12 17.4 6.5 20.3l1-6.2L3 9.7l6.2-.9z"/></svg></button>
+      <button class="btn-icono tocar" data-accion="tocar" aria-label="${act && !audio.paused ? "Pausar" : "Escuchar"} ${esc(e.nombre)}"><svg viewBox="0 0 24 24">${act && !audio.paused ? PAUSA : PLAY}</svg></button>
+    </li>`;
+  }
+
+  function cargarHls() {
+    return window.Hls ? Promise.resolve() : new Promise((ok, mal) => {
+      const s = document.createElement("script");
+      s.src = "https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.13/hls.min.js";
+      s.onload = ok; s.onerror = mal; document.head.appendChild(s);
+    });
+  }
+
+  function estado(t) { $("r-estado").innerHTML = t; }
+
+  async function tocar(e) {
+    if (actual && actual.id === e.id && !audio.paused) { audio.pause(); return; }
+    if (actual && actual.id === e.id && audio.src) { audio.play().catch(() => {}); return; }
+    actual = e;
+    if (hls) { hls.destroy(); hls = null; }
+    $("r-nombre").textContent = e.nombre;
+    $("r-avatar").innerHTML = e.logo ? `<img src="${esc(e.logo)}" alt="">` : letraDe(e.nombre);
+    $("r-boton").disabled = false;
+    estado("Conectando…");
+    try {
+      if (e.hls && !audio.canPlayType("application/vnd.apple.mpegurl")) {
+        await cargarHls();
+        hls = new Hls(); hls.loadSource(e.url); hls.attachMedia(audio);
+      } else {
+        audio.src = e.url;
+      }
+      await audio.play();
+    } catch (err) { if (err && err.name !== "AbortError") falla(); }
+    fetch(`${SERVIDORES[0]}/json/url/${e.id}`).catch(() => {}); // cuenta la escucha en el directorio
+    if ("mediaSession" in navigator) {
+      navigator.mediaSession.metadata = new MediaMetadata({ title: e.nombre, artist: "Sonido Celestial", album: e.pais,
+        artwork: [{ src: e.logo || "icono-512.png", sizes: "512x512" }] });
+    }
+    refrescarRenglones();
+  }
+
+  function falla() {
+    if (!actual) return;
+    fallidas.add(actual.id);
+    estado('<span style="color:var(--alerta)">Esta emisora no está transmitiendo ahora. Prueba otra.</span>');
+    refrescarRenglones();
+  }
+
+  function refrescarRenglones() {
+    document.querySelectorAll(".renglon").forEach(li => {
+      const e = emisoras.find(x => x.id === li.dataset.id);
+      if (e) li.outerHTML = renglon(e);
+    });
+    const suena = !audio.paused;
+    $("r-icono").innerHTML = suena ? PAUSA : PLAY;
+    $("r-boton").setAttribute("aria-label", suena ? "Pausar" : "Reproducir");
+    $("reproductor").classList.toggle("sonando", suena);
+  }
+
+  audio.addEventListener("playing", () => { fallidas.delete(actual?.id); estado('<span class="vivo"><span class="ecualizador"><i></i><i></i><i></i></span> En vivo · ' + esc([actual?.pais, actual?.kbps ? actual.kbps + " kbps" : ""].filter(Boolean).join(" · ")) + "</span>"); refrescarRenglones(); });
+  audio.addEventListener("pause", () => { if (actual) estado("En pausa"); refrescarRenglones(); });
+  audio.addEventListener("waiting", () => estado("Cargando señal…"));
+  audio.addEventListener("error", falla);
+
+  lista.addEventListener("click", ev => {
+    const b = ev.target.closest("button[data-accion]"); if (!b) return;
+    const e = emisoras.find(x => x.id === b.closest(".renglon").dataset.id); if (!e) return;
+    if (b.dataset.accion === "fav") {
+      favoritas.has(e.id) ? favoritas.delete(e.id) : favoritas.add(e.id);
+      guardar(CLAVE_FAV, [...favoritas]);
+      soloFav ? pintar() : b.setAttribute("aria-pressed", favoritas.has(e.id));
+    } else tocar(e);
+  });
+  indice.addEventListener("click", ev => {
+    const b = ev.target.closest("button[data-letra]"); if (!b || b.disabled) return;
+    document.getElementById("letra-" + b.dataset.letra)?.scrollIntoView({ block: "start" });
+  });
+  $("r-boton").addEventListener("click", () => actual && tocar(actual));
+  $("buscar").addEventListener("input", ev => { texto = ev.target.value; pintar(); });
+  const fijarFiltro = f => { filtro = f; $("f-es").setAttribute("aria-pressed", f === "es"); $("f-todas").setAttribute("aria-pressed", f === "todas"); pintar(); };
+  $("f-es").addEventListener("click", () => fijarFiltro("es"));
+  $("f-todas").addEventListener("click", () => fijarFiltro("todas"));
+  $("f-fav").addEventListener("click", () => { soloFav = !soloFav; $("f-fav").setAttribute("aria-pressed", soloFav); pintar(); });
+  const vol = $("volumen"); vol.value = leer(CLAVE_VOL, 0.9); audio.volume = vol.value;
+  vol.addEventListener("input", () => { audio.volume = vol.value; guardar(CLAVE_VOL, +vol.value); });
+  if ("mediaSession" in navigator) {
+    navigator.mediaSession.setActionHandler("play", () => audio.play());
+    navigator.mediaSession.setActionHandler("pause", () => audio.pause());
+  }
+  if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {});
+
+  cargar();
+})();
+</script>
+</body>
+</html>
