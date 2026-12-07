@@ -1,6 +1,6 @@
 // Guarda la app para que abra rápido y sin conexión (las emisoras siempre requieren internet).
-const CACHE = "sonido-celestial-v1";
-const ARCHIVOS = ["./", "index.html", "icono.svg", "icono-192.png", "icono-512.png", "manifest.webmanifest"];
+const CACHE = "sonido-celestial-v2";
+const ARCHIVOS = ["./", "index.html", "icono-192.png", "icono-512.png", "manifest.webmanifest"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARCHIVOS))); self.skipWaiting(); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n !== CACHE).map(n => caches.delete(n))))); self.clients.claim(); });
 self.addEventListener("fetch", e => {
