@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="display_override">
+    
+      
+        <item>standalone</item>
+      
+    
+      
+        <item>minimal-ui</item>
+      
+    
+    </string-array>
+    <bool name="enableNotification">true</bool>
+    <bool name="enableSiteSettingsShortcut">true</bool>
+    <color name="backgroundColor">#0B1740</color>
+    <color name="colorPrimary">#0B1740</color>
+    <color name="colorPrimaryDark">#000000</color>
+    <color name="navigationColor">#000000</color>
+    <color name="navigationColorDark">#000000</color>
+    <color name="navigationDividerColor">#000000</color>
+    <color name="navigationDividerColorDark">#000000</color>
+    <color name="shortcut_background">#F5F5F5</color>
+    <integer name="splashScreenFadeOutDuration">300</integer>
+    <string name="appName" translatable="false">Sonido Celestial</string>
+    <string name="assetStatements">
+    [{
+        \"relation\": [\"delegate_permission/common.handle_all_urls\"],
+        \"target\": {
+            \"namespace\": \"web\",
+            \"site\": \"https://enriqueferrergrafico-bot.github.io\"
+        }
+    }]
+    
+  </string>
+    <string name="fallbackType" translatable="false">customtabs</string>
+    <string name="fullScopeUrl" translatable="false">https://enriqueferrergrafico-bot.github.io/sonido-celestial/</string>
+    <string name="generatorApp" translatable="false">unknown</string>
+    <string name="hostName" translatable="false">enriqueferrergrafico-bot.github.io</string>
+    <string name="launchHandlerClientMode" translatable="false">focus-existing</string>
+    <string name="launchUrl" translatable="false">https://enriqueferrergrafico-bot.github.io/sonido-celestial/</string>
+    <string name="launcherName" translatable="false">Sonido Celestial</string>
+    <string name="orientation" translatable="false">portrait</string>
+    <string name="providerAuthority" translatable="false">com.sonidocelestial.app.fileprovider</string>
+    <string name="shortcut_name_0" translatable="false">Mis favoritas</string>
+    <string name="shortcut_short_name_0" translatable="false">Favoritas</string>
+    <string name="webManifestUrl" translatable="false">https://enriqueferrergrafico-bot.github.io/sonido-celestial/manifest.webmanifest</string>
+</resources>
